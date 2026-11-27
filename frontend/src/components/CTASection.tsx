@@ -2,113 +2,120 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { SendHorizontal, Code } from "lucide-react";
+import { ArrowRight, Code, Wallet } from "lucide-react";
+
+const cards = [
+  {
+    icon: Wallet,
+    title: "Always know what you spend",
+    description:
+      "No hidden charges or surprises. Flexible plans for businesses of every size, including enterprise messaging.",
+    href: "/pricing",
+    cta: "See our pricing",
+  },
+  {
+    icon: Code,
+    title: "Start your integration",
+    description:
+      "Connect to the Dagu SMS API with a few lines of Node.js. Get your messaging running in minutes.",
+    href: "/developers",
+    cta: "Read the docs",
+  },
+];
 
 export default function CTASection() {
   return (
-    <section className="bg-gray-50 dark:bg-gray-950 py-24 transition-colors duration-300 border-t border-gray-100 dark:border-gray-900">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="grid items-center gap-16 lg:grid-cols-[1fr_1.2fr]">
+    <section className="bg-white px-6 py-24 transition-colors duration-300 dark:bg-gray-950">
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-gradient-to-br from-green-600 via-green-700 to-green-900 px-6 py-14 shadow-2xl shadow-green-900/20 md:px-12 md:py-16 dark:from-green-800 dark:via-green-900 dark:to-gray-900"
+      >
+        {/* Decorative background */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-green-400/30 blur-3xl" />
+          <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-emerald-300/20 blur-3xl" />
+          <div
+            className="absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage:
+                "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
+              backgroundSize: "40px 40px",
+            }}
+          />
+        </div>
 
-          {/* LEFT SIDE */}
-          <motion.div
-            initial={{ opacity: 0, x: -60 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-          >
-            <h2 className="mb-5 text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-              Ready to get <span className="text-green-600">started</span>?
-            </h2>
-
-            <p className="max-w-lg text-lg leading-8 text-gray-700 dark:text-gray-300">
-              Empower your business with Dagu&apos;s SMS Gateway. Reach customers
-              instantly, send bulk SMS campaigns, and manage communication
-              seamlessly. Contact us today to get started.
+        <div className="relative grid items-center gap-12 lg:grid-cols-[1fr_1.15fr]">
+          {/* Left: message + actions */}
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-green-200">
+              Get started
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-6">
+            <h2 className="mt-3 text-3xl font-bold leading-tight text-white md:text-5xl">
+              Ready to get started?
+            </h2>
+
+            <p className="mt-5 max-w-lg text-lg leading-8 text-green-50/90">
+              Empower your business with Dagu&apos;s SMS Gateway. Reach customers
+              instantly, send bulk SMS campaigns, and manage all your
+              communication in one place.
+            </p>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href="/register"
-                className="rounded-md bg-green-600 px-8 py-3 text-base font-semibold text-white shadow-lg shadow-green-600/25 transition hover:bg-green-700"
+                className="group inline-flex items-center justify-center gap-2 rounded-md bg-white px-7 py-3 text-base font-semibold text-green-700 shadow-lg transition hover:bg-green-50"
               >
-                Register Here
+                Create an account
+                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
               </Link>
 
               <Link
                 href="/contact"
-                className="text-base font-semibold text-gray-800 transition hover:text-green-700 dark:text-gray-300 dark:hover:text-green-500"
+                className="inline-flex items-center justify-center rounded-md border border-white/40 px-7 py-3 text-base font-semibold text-white transition hover:border-white hover:bg-white/10"
               >
-                Contact Sales
+                Contact sales
               </Link>
             </div>
-          </motion.div>
+          </div>
 
-          {/* RIGHT SIDE */}
-          <motion.div
-            initial={{ opacity: 0, x: 60 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: "easeOut", delay: 0.1 }}
-            className="grid gap-6 md:grid-cols-2"
-          >
-            {/* Card 1 */}
-            <motion.div
-              whileHover={{ y: -6, scale: 1.02 }}
-              transition={{ type: "spring", stiffness: 200 }}
-              className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-lg"
-            >
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-black dark:bg-white">
-                <SendHorizontal size={20} className="text-white dark:text-black" />
-              </div>
-
-              <h3 className="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-                Always know what to spend?
-              </h3>
-
-              <p className="mb-4 text-sm leading-6 text-gray-600 dark:text-gray-400">
-                No hidden charges or surprises. Flexible pricing plans for
-                businesses of all sizes, including enterprise messaging needs.
-              </p>
-
-              <Link
-                href="/pricing"
-                className="text-sm font-medium text-green-700 hover:text-green-800 dark:text-green-500 dark:hover:text-green-400"
+          {/* Right: glass cards */}
+          <div className="grid gap-5 sm:grid-cols-2">
+            {cards.map(({ icon: Icon, title, description, href, cta }, i) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.2 + i * 0.15 }}
               >
-                Show Our Pricing
-              </Link>
-            </motion.div>
+                <Link
+                  href={href}
+                  className="group flex h-full flex-col rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-white/30 hover:bg-white/15"
+                >
+                  <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white text-green-700 shadow-md">
+                    <Icon size={22} />
+                  </div>
 
-            {/* Card 2 */}
-            <motion.div
-              whileHover={{ y: -6, scale: 1.02 }}
-              transition={{ type: "spring", stiffness: 200 }}
-              className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-lg"
-            >
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-black dark:bg-white">
-                <Code size={20} className="text-white dark:text-black" />
-              </div>
+                  <h3 className="text-lg font-semibold text-white">{title}</h3>
 
-              <h3 className="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-                Start your integration
-              </h3>
+                  <p className="mt-2 flex-1 text-[15px] leading-6 text-green-50/80">
+                    {description}
+                  </p>
 
-              <p className="mb-4 text-sm leading-6 text-gray-600 dark:text-gray-400">
-                Integrate Dagu SMS Gateway quickly using our APIs and developer
-                tools. Get your messaging solution running in minutes.
-              </p>
-
-              <Link
-                href="/developers"
-                className="text-sm font-medium text-green-700 hover:text-green-800 dark:text-green-500 dark:hover:text-green-400"
-              >
-                Learn More
-              </Link>
-            </motion.div>
-          </motion.div>
-
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+                    {cta}
+                    <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
