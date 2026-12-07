@@ -15,9 +15,19 @@ const app = express();
 app.use(cookieParser());
 app.use(express.json());
 
+// Frontends allowed to call this API. Set CLIENT_URL on the server to the
+// deployed frontend URL(s), comma-separated; localhost:3000 is always allowed.
+const allowedOrigins = [
+  "http://localhost:3000",
+  ...(process.env.CLIENT_URL || "")
+    .split(",")
+    .map((url) => url.trim().replace(/\/$/, ""))
+    .filter(Boolean),
+];
+
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: allowedOrigins,
     credentials: true,
   })
 );

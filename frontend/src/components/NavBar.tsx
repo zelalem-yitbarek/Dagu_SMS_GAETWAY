@@ -23,7 +23,9 @@ export default function Navbar() {
 
   const linkClass = (href: string) =>
     `text-[15px] font-medium transition-colors hover:text-green-600 ${
-      pathname === href ? "text-green-600" : "text-gray-700 dark:text-gray-300"
+      pathname === href || (href !== "/" && pathname.startsWith(`${href}/`))
+        ? "text-green-600"
+        : "text-gray-700 dark:text-gray-300"
     }`;
 
   useEffect(() => {

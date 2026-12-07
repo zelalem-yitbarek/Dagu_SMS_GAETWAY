@@ -30,6 +30,7 @@ const columns = [
     title: "Company",
     links: [
       { href: "/", label: "Home" },
+      { href: "/blogs", label: "Blog" },
       { href: "/contact", label: "Contact us" },
       { href: "/login", label: "Login" },
       { href: "/register", label: "Register" },
