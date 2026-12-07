@@ -9,4 +9,8 @@ router.post("/",
   validate(createBlogSchema),
   createBlog
 );
+
+router.get("/", getBlogs);
+router.get("/:id", getBlogById);
+
 export default router;

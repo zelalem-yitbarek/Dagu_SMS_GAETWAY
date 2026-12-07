@@ -1,6 +1,7 @@
 import Blogs from "../models/blog.model.js";
 import ApiError from "../utils/api-error.js";
 import slugify from "slugify";
+import mongoose from "mongoose";
 
 // Create Blog
 export const createBlog = async (req, res, next) => {
@@ -69,6 +70,10 @@ export const getBlogs = async (req, res, next) => {
 export const getBlogById = async (req, res, next) => {
   try {
     const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return next(new ApiError("Invalid blog id", 400));
+    }
 
     const blog = await Blogs.findById(id);
 
