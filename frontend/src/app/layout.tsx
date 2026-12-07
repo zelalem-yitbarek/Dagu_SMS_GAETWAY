@@ -1,13 +1,11 @@
 import "./globals.css"
 import { ThemeProvider } from "next-themes"
-import { Source_Sans_3 } from "next/font/google"
+import { Outfit } from "next/font/google"
 
-// Myriad Pro is a licensed Adobe font, so it is listed first in --font-sans and used
-// wherever it is installed. Source Sans 3 (Adobe's open-source humanist sans, very
-// close to Myriad) is self-hosted as the fallback so every visitor gets the same look.
-const sourceSans = Source_Sans_3({
+// Outfit is self-hosted by next/font and exposed as a CSS variable used in --font-sans
+const outfit = Outfit({
   subsets: ["latin"],
-  variable: "--font-source-sans",
+  variable: "--font-outfit",
   display: "swap",
 })
 
@@ -22,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={sourceSans.variable} suppressHydrationWarning>
+    <html lang="en" className={outfit.variable} suppressHydrationWarning>
       <body className="antialiased">
         <ThemeProvider
           attribute="class"

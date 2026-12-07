@@ -16,8 +16,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* Myriad first (where installed), then the self-hosted Source Sans 3 fallback */
-  --font-sans: "Myriad Pro", Myriad, var(--font-source-sans), "Segoe UI", Arial, sans-serif;
+  /* Outfit, self-hosted via next/font in layout.tsx */
+  --font-sans: var(--font-outfit), "Segoe UI", Arial, sans-serif;
 }
 
 html {
