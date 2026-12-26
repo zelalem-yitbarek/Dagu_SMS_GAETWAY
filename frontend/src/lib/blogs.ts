@@ -21,6 +21,18 @@ export async function getBlog(id: string): Promise<Blog> {
   return res.data.data;
 }
 
+export type BlogInput = {
+  title: string;
+  content: string;
+  author: Blog["author"];
+  published: boolean;
+};
+
+export async function createBlog(input: BlogInput): Promise<Blog> {
+  const res = await api.post<ApiResponse<Blog>>("/blog", input);
+  return res.data.data;
+}
+
 export function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", {
     year: "numeric",
