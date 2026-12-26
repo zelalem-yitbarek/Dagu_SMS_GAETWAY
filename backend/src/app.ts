@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
 import { blogRouter } from "./modules/blog/blog.routes.js";
+import { regionRouter } from "./modules/regions/region.routes.js";
 
 /** Builds the Express app without starting a server or connecting to MongoDB, so tests can use it directly */
 export function createApp() {
@@ -18,6 +19,7 @@ export function createApp() {
   });
 
   app.use("/api/v1/blog", blogRouter);
+  app.use("/api/v1/regions", regionRouter);
 
   app.use(notFound);
   app.use(errorHandler);
