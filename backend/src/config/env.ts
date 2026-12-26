@@ -10,8 +10,9 @@ export const env = {
   port: Number(process.env.PORT) || 3001,
   /** Read lazily so tests can run without a real database URL */
   mongoUri: () => required("MONGO_URI"),
-  clientOrigins: (process.env.CLIENT_ORIGIN ?? "http://localhost:3000")
+  /** Deployed frontend URL(s), comma-separated. Local dev origins are always allowed (see app.ts) */
+  clientOrigins: (process.env.CLIENT_ORIGIN ?? "")
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean),
 };

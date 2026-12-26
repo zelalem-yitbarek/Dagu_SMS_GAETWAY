@@ -8,11 +8,25 @@ import { regionRouter } from "./modules/regions/region.routes.js";
 import { cityRouter } from "./modules/cities/city.routes.js";
 import { subcityRouter } from "./modules/subcities/subCity.router.js";
 
+/** A frontend running on this machine, on any port: localhost:3000, 127.0.0.1:3001, ... */
+const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+/** Browsers may call the API from a local dev server or from a URL listed in CLIENT_ORIGIN */
+export function isAllowedOrigin(origin: string) {
+  return LOCAL_ORIGIN.test(origin) || env.clientOrigins.includes(origin);
+}
+
 /** Builds the Express app without starting a server or connecting to MongoDB, so tests can use it directly */
 export function createApp() {
   const app = express();
 
-  app.use(cors({ origin: env.clientOrigins, credentials: true }));
+  app.use(
+    cors({
+      // No Origin header = not a browser (Postman, curl, server-to-server): CORS doesn't apply
+      origin: (origin, callback) => callback(null, !origin || isAllowedOrigin(origin)),
+      credentials: true,
+    }),
+  );
   app.use(cookieParser());
   app.use(express.json({ limit: "1mb" }));
 
