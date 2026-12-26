@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, FileText, MapPinned, Newspaper, Plus, Send } from "lucide-react";
+import { ArrowRight, Building2, FileText, MapPinned, Newspaper, Plus, Send } from "lucide-react";
 
 import { Badge, Card, EmptyState, PageHeader, StatCard, TableSkeleton, btn } from "@/components/admin/ui";
 import { ErrorState } from "@/components/FetchState";
 import { formatDate, getBlogs } from "@/lib/blogs";
+import { getCities } from "@/lib/cities";
 import { REGION_STATUSES, getRegions, type RegionStatus } from "@/lib/regions";
 import { useFetch } from "@/lib/useFetch";
 
@@ -24,6 +25,8 @@ const statusBar: Record<RegionStatus, string> = {
 export default function AdminOverviewPage() {
   const blogs = useFetch(getBlogs);
   const regions = useFetch(getRegions);
+  const cities = useFetch(getCities);
+  const cityList = cities.state.status === "ready" ? cities.state.data : [];
 
   const blogList = blogs.state.status === "ready" ? blogs.state.data : [];
   const regionList = regions.state.status === "ready" ? regions.state.data : [];
@@ -41,7 +44,7 @@ export default function AdminOverviewPage() {
               <Plus size={16} />
               New post
             </Link>
-            <Link href="/admin/regions?new=1" className={btn.primary}>
+            <Link href="/admin/address/regions?new=1" className={btn.primary}>
               <Plus size={16} />
               Add region
             </Link>
@@ -66,11 +69,11 @@ export default function AdminOverviewPage() {
           hint={`${countBy("active")} active`}
         />
         <StatCard
-          label="Inactive or blocked"
-          icon={MapPinned}
-          loading={regions.state.status === "loading"}
-          value={regions.state.status === "error" ? "—" : countBy("inactive") + countBy("blocked")}
-          hint="Regions not available to customers"
+          label="Cities"
+          icon={Building2}
+          loading={cities.state.status === "loading"}
+          value={cities.state.status === "error" ? "—" : cityList.length}
+          hint={`${cityList.filter((c) => c.status === "active").length} active`}
         />
         <StatCard label="SMS sent" icon={Send} value="—" hint="Available once the SMS module is built" />
       </div>
@@ -125,7 +128,7 @@ export default function AdminOverviewPage() {
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-gray-800">
             <h2 className="font-semibold text-gray-900 dark:text-white">Regions by status</h2>
             <Link
-              href="/admin/regions"
+              href="/admin/address/regions"
               className="inline-flex items-center gap-1 text-sm font-semibold text-green-700 hover:text-green-800 dark:text-green-400"
             >
               Manage <ArrowRight size={14} />

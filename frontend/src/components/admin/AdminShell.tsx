@@ -6,12 +6,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Toaster } from "react-hot-toast";
 import {
+  Building2,
+  ChevronDown,
   CreditCard,
   ExternalLink,
   LayoutDashboard,
+  Map,
+  MapPin,
   MapPinned,
   Menu,
   MessageSquare,
+  Milestone,
   Newspaper,
   ShieldAlert,
   Tag,
@@ -24,7 +29,11 @@ import ThemeToggle from "@/components/ThemeToggle";
 import Logo from "../../../public/Dagu_Final.png";
 import LogoWhite from "../../../public/Dagu_Final_White.png";
 
-type NavItem = { href: string; label: string; icon: LucideIcon; soon?: boolean };
+type NavLink = { href: string; label: string; icon: LucideIcon; soon?: boolean };
+type NavGroupItem = { label: string; icon: LucideIcon; base: string; children: NavLink[] };
+type NavItem = NavLink | NavGroupItem;
+
+const isGroup = (item: NavItem): item is NavGroupItem => "children" in item;
 
 const nav: { title: string; items: NavItem[] }[] = [
   {
@@ -32,29 +41,119 @@ const nav: { title: string; items: NavItem[] }[] = [
     items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard }],
   },
   {
-    title: "Manage",
+    title: "Content",
+    items: [{ href: "/admin/blogs", label: "Blogs", icon: Newspaper }],
+  },
+  {
+    title: "Reference data",
     items: [
-      { href: "/admin/blogs", label: "Blogs", icon: Newspaper },
-      { href: "/admin/regions", label: "Regions", icon: MapPinned },
+      {
+        label: "Address",
+        icon: MapPinned,
+        base: "/admin/address",
+        // Region > City > Sub-city > Woreda; sub-cities and woredas need backend modules first
+        children: [
+          { href: "/admin/address/regions", label: "Regions", icon: Map },
+          { href: "/admin/address/cities", label: "Cities", icon: Building2 },
+          { href: "/admin/address/sub-cities", label: "Sub-cities", icon: MapPin, soon: true },
+          { href: "/admin/address/woredas", label: "Woredas", icon: Milestone, soon: true },
+        ],
+      },
     ],
   },
   {
     // Placeholders for modules the backend doesn't have yet
     title: "Coming soon",
     items: [
-      { href: "#", label: "Users", icon: Users, soon: true },
-      { href: "#", label: "Messages", icon: MessageSquare, soon: true },
-      { href: "#", label: "Payments", icon: CreditCard, soon: true },
-      { href: "#", label: "Sender names", icon: Tag, soon: true },
+      { href: "#users", label: "Users", icon: Users, soon: true },
+      { href: "#messages", label: "Messages", icon: MessageSquare, soon: true },
+      { href: "#payments", label: "Payments", icon: CreditCard, soon: true },
+      { href: "#sender-names", label: "Sender names", icon: Tag, soon: true },
     ],
   },
 ];
 
-const titles: Record<string, string> = {
-  "/admin": "Overview",
-  "/admin/blogs": "Blogs",
-  "/admin/regions": "Regions",
+/** Breadcrumb trail for each page, shown in the top bar */
+const crumbs: Record<string, string[]> = {
+  "/admin": ["Overview"],
+  "/admin/blogs": ["Content", "Blogs"],
+  "/admin/address/regions": ["Reference data", "Address", "Regions"],
+  "/admin/address/cities": ["Reference data", "Address", "Cities"],
 };
+
+const linkBase = "flex items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium transition-colors";
+const linkIdle =
+  "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white";
+const linkActive = "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400";
+
+function SoonItem({ label, icon: Icon }: { label: string; icon: LucideIcon }) {
+  return (
+    <span
+      aria-disabled="true"
+      title="Coming soon"
+      className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-[15px] text-gray-400 dark:text-gray-600"
+    >
+      <Icon size={18} />
+      {label}
+      <span className="ml-auto rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-500">
+        Soon
+      </span>
+    </span>
+  );
+}
+
+function NavGroup({ item, onNavigate }: { item: NavGroupItem; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const inside = pathname.startsWith(item.base);
+  const [open, setOpen] = useState(inside);
+  const Icon = item.icon;
+  const listId = `nav-${item.base.replace(/\W/g, "-")}`;
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls={listId}
+        className={`${linkBase} w-full ${inside && !open ? linkActive : linkIdle}`}
+      >
+        <Icon size={18} />
+        {item.label}
+        <ChevronDown size={16} className={`ml-auto transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <ul id={listId} className="ml-[21px] mt-1 space-y-1 border-l border-gray-200 pl-3 dark:border-gray-800">
+          {item.children.map((child) => {
+            if (child.soon) {
+              return (
+                <li key={child.label}>
+                  <SoonItem label={child.label} icon={child.icon} />
+                </li>
+              );
+            }
+            const active = pathname === child.href;
+            const ChildIcon = child.icon;
+            return (
+              <li key={child.label}>
+                <Link
+                  href={child.href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={`${linkBase} ${active ? linkActive : linkIdle}`}
+                >
+                  <ChildIcon size={17} />
+                  {child.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </li>
+  );
+}
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -78,38 +177,29 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               {group.title}
             </p>
             <ul className="space-y-1">
-              {group.items.map(({ href, label, icon: Icon, soon }) => {
-                if (soon) {
+              {group.items.map((item) => {
+                if (isGroup(item)) {
+                  return <NavGroup key={item.label} item={item} onNavigate={onNavigate} />;
+                }
+                if (item.soon) {
                   return (
-                    <li key={label}>
-                      <span
-                        aria-disabled="true"
-                        className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-[15px] text-gray-400 dark:text-gray-600"
-                      >
-                        <Icon size={18} />
-                        {label}
-                        <span className="ml-auto rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-500">
-                          Soon
-                        </span>
-                      </span>
+                    <li key={item.label}>
+                      <SoonItem label={item.label} icon={item.icon} />
                     </li>
                   );
                 }
-                const active = pathname === href;
+                const active = pathname === item.href;
+                const Icon = item.icon;
                 return (
-                  <li key={label}>
+                  <li key={item.label}>
                     <Link
-                      href={href}
+                      href={item.href}
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium transition-colors ${
-                        active
-                          ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400"
-                          : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
-                      }`}
+                      className={`${linkBase} ${active ? linkActive : linkIdle}`}
                     >
                       <Icon size={18} />
-                      {label}
+                      {item.label}
                     </Link>
                   </li>
                 );
@@ -135,7 +225,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 export default function AdminShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
-  const title = titles[pathname] ?? "Admin";
+  const trail = crumbs[pathname] ?? ["Admin"];
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
@@ -181,10 +271,25 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           >
             <Menu size={22} />
           </button>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Admin <span className="mx-1.5 text-gray-300 dark:text-gray-600">/</span>
-            <span className="font-semibold text-gray-900 dark:text-white">{title}</span>
-          </p>
+          <nav aria-label="Breadcrumb" className="min-w-0">
+            <ol className="flex items-center truncate text-sm text-gray-500 dark:text-gray-400">
+              <li className="hidden sm:block">Admin</li>
+              {trail.map((part, i) => {
+                const last = i === trail.length - 1;
+                return (
+                  <li key={part} className={`flex items-center ${last ? "" : "hidden sm:flex"}`}>
+                    <span className="mx-1.5 hidden text-gray-300 sm:inline dark:text-gray-600">/</span>
+                    <span
+                      aria-current={last ? "page" : undefined}
+                      className={last ? "font-semibold text-gray-900 dark:text-white" : ""}
+                    >
+                      {part}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
           <div className="ml-auto flex items-center gap-3">
             <ThemeToggle />
           </div>
