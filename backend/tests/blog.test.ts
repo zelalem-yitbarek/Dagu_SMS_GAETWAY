@@ -2,7 +2,7 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
-import { BlogModel } from "../src/modules/blog/blog.model.js";
+import { BlogModel } from "../src/modules/blogs/blog.model.js";
 
 const app = createApp();
 
