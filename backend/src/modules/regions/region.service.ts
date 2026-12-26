@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { ApiError } from "../../utils/api-error.js";
+import { countCitiesInRegion } from "../cities/city.service.js";
 import { RegionModel, type RegionStatus } from "./region.model.js";
 import type { CreateRegionInput, UpdateRegionInput } from "./region.validator.js";
 
@@ -67,6 +68,15 @@ export async function updateRegion(id: string, input: UpdateRegionInput) {
 
 export async function deleteRegion(id: string) {
   assertValidId(id);
+
+  // Cities reference their region, so a region with cities can't be deleted
+  const cityCount = await countCitiesInRegion(id);
+  if (cityCount > 0) {
+    throw new ApiError(
+      `This region has ${cityCount} ${cityCount === 1 ? "city" : "cities"}. Delete or move them first.`,
+      409,
+    );
+  }
 
   const region = await RegionModel.findByIdAndDelete(id);
   if (!region) {

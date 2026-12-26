@@ -5,6 +5,7 @@ import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
 import { blogRouter } from "./modules/blogs/blog.routes.js";
 import { regionRouter } from "./modules/regions/region.routes.js";
+import { cityRouter } from "./modules/cities/city.routes.js";
 
 /** Builds the Express app without starting a server or connecting to MongoDB, so tests can use it directly */
 export function createApp() {
@@ -20,6 +21,7 @@ export function createApp() {
 
   app.use("/api/v1/blog", blogRouter);
   app.use("/api/v1/regions", regionRouter);
+  app.use("/api/v1/cities", cityRouter);
 
   app.use(notFound);
   app.use(errorHandler);
