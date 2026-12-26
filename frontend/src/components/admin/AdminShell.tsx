@@ -81,7 +81,7 @@ const crumbs: Record<string, string[]> = {
   "/admin/address/cities": ["Reference data", "Address", "Cities"],
 };
 
-const linkBase = "flex items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium transition-colors";
+const linkBase = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors";
 const linkIdle =
   "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white";
 const linkActive = "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400";
@@ -91,9 +91,9 @@ function SoonItem({ label, icon: Icon }: { label: string; icon: LucideIcon }) {
     <span
       aria-disabled="true"
       title="Coming soon"
-      className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-[15px] text-gray-400 dark:text-gray-600"
+      className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-gray-400 dark:text-gray-600"
     >
-      <Icon size={18} />
+      <Icon size={16} />
       {label}
       <span className="ml-auto rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-500">
         Soon
@@ -118,13 +118,13 @@ function NavGroup({ item, onNavigate }: { item: NavGroupItem; onNavigate?: () =>
         aria-controls={listId}
         className={`${linkBase} w-full ${inside && !open ? linkActive : linkIdle}`}
       >
-        <Icon size={18} />
+        <Icon size={16} />
         {item.label}
         <ChevronDown size={16} className={`ml-auto transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
-        <ul id={listId} className="ml-[21px] mt-1 space-y-1 border-l border-gray-200 pl-3 dark:border-gray-800">
+        <ul id={listId} className="ml-5 mt-1 space-y-1 border-l border-gray-200 pl-3 dark:border-gray-800">
           {item.children.map((child) => {
             if (child.soon) {
               return (
@@ -143,7 +143,7 @@ function NavGroup({ item, onNavigate }: { item: NavGroupItem; onNavigate?: () =>
                   aria-current={active ? "page" : undefined}
                   className={`${linkBase} ${active ? linkActive : linkIdle}`}
                 >
-                  <ChildIcon size={17} />
+                  <ChildIcon size={16} />
                   {child.label}
                 </Link>
               </li>
@@ -198,7 +198,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                       aria-current={active ? "page" : undefined}
                       className={`${linkBase} ${active ? linkActive : linkIdle}`}
                     >
-                      <Icon size={18} />
+                      <Icon size={16} />
                       {item.label}
                     </Link>
                   </li>
