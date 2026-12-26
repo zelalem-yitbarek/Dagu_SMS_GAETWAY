@@ -51,11 +51,11 @@ const nav: { title: string; items: NavItem[] }[] = [
         label: "Address",
         icon: MapPinned,
         base: "/admin/address",
-        // Region > City > Sub-city > Woreda; sub-cities and woredas need backend modules first
+        // Region > City > Sub-city > Woreda; woredas need a backend module first
         children: [
           { href: "/admin/address/regions", label: "Regions", icon: Map },
           { href: "/admin/address/cities", label: "Cities", icon: Building2 },
-          { href: "/admin/address/sub-cities", label: "Sub-cities", icon: MapPin, soon: true },
+          { href: "/admin/address/sub-cities", label: "Sub-cities", icon: MapPin },
           { href: "/admin/address/woredas", label: "Woredas", icon: Milestone, soon: true },
         ],
       },
@@ -79,6 +79,7 @@ const crumbs: Record<string, string[]> = {
   "/admin/blogs": ["Content", "Blogs"],
   "/admin/address/regions": ["Reference data", "Address", "Regions"],
   "/admin/address/cities": ["Reference data", "Address", "Cities"],
+  "/admin/address/sub-cities": ["Reference data", "Address", "Sub-cities"],
 };
 
 const linkBase = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors";

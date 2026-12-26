@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Building2, FileText, MapPinned, Newspaper, Plus, Send } from "lucide-react";
+import { ArrowRight, Building2, FileText, MapPin, MapPinned, Newspaper, Plus } from "lucide-react";
 
 import { Badge, Card, EmptyState, PageHeader, StatCard, TableSkeleton, btn } from "@/components/admin/ui";
 import { ErrorState } from "@/components/FetchState";
 import { formatDate, getBlogs } from "@/lib/blogs";
 import { getCities } from "@/lib/cities";
 import { REGION_STATUSES, getRegions, type RegionStatus } from "@/lib/regions";
+import { getSubcities } from "@/lib/subcities";
 import { useFetch } from "@/lib/useFetch";
 
 const statusTone: Record<RegionStatus, "green" | "gray" | "red"> = {
@@ -27,6 +28,8 @@ export default function AdminOverviewPage() {
   const regions = useFetch(getRegions);
   const cities = useFetch(getCities);
   const cityList = cities.state.status === "ready" ? cities.state.data : [];
+  const subcities = useFetch(getSubcities);
+  const subcityList = subcities.state.status === "ready" ? subcities.state.data : [];
 
   const blogList = blogs.state.status === "ready" ? blogs.state.data : [];
   const regionList = regions.state.status === "ready" ? regions.state.data : [];
@@ -75,7 +78,13 @@ export default function AdminOverviewPage() {
           value={cities.state.status === "error" ? "—" : cityList.length}
           hint={`${cityList.filter((c) => c.status === "active").length} active`}
         />
-        <StatCard label="SMS sent" icon={Send} value="—" hint="Available once the SMS module is built" />
+        <StatCard
+          label="Sub-cities"
+          icon={MapPin}
+          loading={subcities.state.status === "loading"}
+          value={subcities.state.status === "error" ? "—" : subcityList.length}
+          hint={`${subcityList.filter((s) => s.status === "active").length} active`}
+        />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
