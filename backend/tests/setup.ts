@@ -1,3 +1,6 @@
+// Login tokens need a signing secret; tests use a fixed throwaway one
+process.env.JWT_SECRET ??= "test-jwt-secret";
+
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { afterAll, afterEach, beforeAll } from "vitest";
