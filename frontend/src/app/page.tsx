@@ -8,6 +8,7 @@ import HeroSection from "@/components/HeroSection";
 import Navbar from "@/components/NavBar";
 import Trustedby from "@/components/Partners";
 import StatsCounter from "@/components/StasCounter";
+import Testimonials from "@/components/Testimonials";
 
 export default function Home() {
   return (
@@ -17,6 +18,7 @@ export default function Home() {
    <Trustedby/>
    <FeatureSection/>
    <StatsCounter/>
+   <Testimonials/>
    <FAQ/>
    <CTASection/>
    <Footer/>
