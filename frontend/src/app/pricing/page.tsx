@@ -5,51 +5,13 @@ import Image from "next/image";
 import { Check } from "lucide-react";
 
 import Footer from "@/components/footer";
+import { plans } from "@/lib/plans";
 import Navbar from "@/components/NavBar";
 
 import Boa from "../../../public/CBE Logo.png";
 import telebirr from "../../../public/Telebir.png";
 import cbebirr from "../../../public/CBE_bIRR.png";
 import mpesa from "../../../public/mpesa.png";
-
-const plans = [
-  {
-    name: "Tester",
-    price: "0.00 ETB",
-    features: [
-      "1-2 Teams",
-      "Sender Names given by default",
-      "Send and Verify OTP",
-      "Import 40 contacts at once",
-      "Send 30 bulk messages at once",
-      "Max 200 messages daily",
-    ],
-  },
-  {
-    name: "Basic",
-    price: "2.50 ETB",
-    features: [
-      "1-10 Teams",
-      "Sender Names given by default",
-      "Send and Verify OTP",
-      "Import 100 contacts at once",
-      "Send 100 bulk messages at once",
-      "Max 1000 messages daily",
-    ],
-  },
-  {
-    name: "Enterprise",
-    price: "5.00 ETB",
-    features: [
-      "20 Teams",
-      "Sender Names given by default",
-      "Send and Verify OTP",
-      "Import unlimited contacts at once",
-      "Send 100 bulk messages at once",
-      "Unlimited messages daily",
-    ],
-  },
-];
 
 export default function PricingSection() {
   const [isOpen, setIsOpen] = useState(false);

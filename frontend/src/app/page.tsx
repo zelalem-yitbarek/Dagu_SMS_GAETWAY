@@ -6,6 +6,7 @@ import Footer from "@/components/footer";
 
 import HeroSection from "@/components/HeroSection";
 import Navbar from "@/components/NavBar";
+import PricingPlans from "@/components/PricingPlans";
 import Trustedby from "@/components/Partners";
 import StatsCounter from "@/components/StasCounter";
 import Testimonials from "@/components/Testimonials";
@@ -20,6 +21,7 @@ export default function Home() {
    <StatsCounter/>
    <Testimonials/>
    <FAQ/>
+   <PricingPlans/>
    <CTASection/>
    <Footer/>
    </>
