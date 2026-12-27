@@ -66,9 +66,37 @@ describe("/api/v1/currencies", () => {
     expect((await request(app).patch(`/api/v1/currencies/${birr}`).send({ name: "Ethiopian Birr" })).status).toBe(200);
   });
 
-  it("has no delete route", async () => {
+  it("PATCH updates the same document and never creates a new one", async () => {
     const birr = await makeCurrency();
-    const res = await request(app).delete(`/api/v1/currencies/${birr}`);
-    expect(res.status).toBe(404);
+    const count = async () => (await request(app).get("/api/v1/currencies")).body.data.length;
+    expect(await count()).toBe(1);
+
+    const res = await request(app)
+      .patch(`/api/v1/currencies/${birr}`)
+      .send({ name: "Ethiopians Birr", code: "ETH", status: "inactive" });
+    expect(res.status).toBe(200);
+    expect(res.body.data._id).toBe(birr);
+    expect(res.body.data).toMatchObject({ name: "Ethiopians Birr", code: "ETH", status: "inactive" });
+    expect(await count()).toBe(1);
+
+    // Missing id, unknown id, or an _id smuggled into the body: still nothing created
+    expect((await request(app).patch(`/api/v1/currencies/${missingId()}`).send({ name: "Euro", code: "EUR" })).status).toBe(404);
+    expect((await request(app).patch(`/api/v1/currencies/${birr}`).send({ _id: missingId(), name: "Euro" })).body.data._id).toBe(birr);
+    const noId = await request(app).patch("/api/v1/currencies").send({ name: "Euro", code: "EUR" });
+    expect(noId.status).toBe(400);
+    expect(noId.body.message).toContain("Add the currency id");
+    expect(await count()).toBe(1);
+  });
+
+  it("answers 405 for POST, PUT and DELETE on a single currency without changing data", async () => {
+    const birr = await makeCurrency();
+    for (const method of ["post", "put", "delete"] as const) {
+      const res = await request(app)[method](`/api/v1/currencies/${birr}`).send({ name: "Euro", code: "EUR" });
+      expect(res.status).toBe(405);
+      expect(res.headers.allow).toBe("GET, PATCH");
+    }
+    const list = await request(app).get("/api/v1/currencies");
+    expect(list.body.data).toHaveLength(1);
+    expect(list.body.data[0].name).toBe("Ethiopian Birr");
   });
 });

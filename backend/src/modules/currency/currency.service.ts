@@ -60,9 +60,12 @@ export async function updateCurrency(id: string, input: UpdateCurrencyInput) {
     if (input.code !== undefined) {
         await assertCodeAvailable(input.code, id);
     }
-    const currency = await CurrencyModel.findByIdAndUpdate(id, input, {
+    // Update in place only: upsert is explicitly off, so a PATCH can never insert a
+    // new currency, and $set touches only the fields that were sent.
+    const currency = await CurrencyModel.findOneAndUpdate({ _id: id }, { $set: input }, {
         returnDocument: "after",
         runValidators: true,
+        upsert: false,
     });
     if (!currency) {
         throw new ApiError("Currency not found", 404);
