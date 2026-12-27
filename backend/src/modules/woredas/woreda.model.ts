@@ -11,12 +11,14 @@ const woredaSchema = new Schema(
             type:String,
             required:[true,"Name is required"],
             trim:true,
-            unique:[true,"Woreda name must be unique within its zone"],
+            // Unique per sub-city (see the index below), not across the whole country
         },
+        // Foreign key to the sub-city; must match the model name registered in subcities.model.ts
         subCity:{
             type:Schema.Types.ObjectId,
-            ref:"SubCity",
+            ref:"Subcity",
             required:[true,"SubCity is required"],
+            index:true,
         },
         status:{
             type:String,

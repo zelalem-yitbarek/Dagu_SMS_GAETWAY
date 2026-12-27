@@ -20,7 +20,7 @@ export const updateWoredaSchema=z.object({
     subCity: subCity.optional(),
     status: status.optional(),
 }).refine((data) => Object.values(data).some((value) => value !== undefined), {
-    error: "Send at least one field to update: name, region or status",
+    error: "Send at least one field to update: name, subCity or status",
   });
 
   export type CreateWoredaInput=z.infer<typeof createWoredaSchema>;
