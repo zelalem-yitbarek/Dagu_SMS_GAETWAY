@@ -79,18 +79,16 @@ const testimonials: Testimonial[] = [
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-function TestimonialCard({ t, index }: { t: Testimonial; index: number }) {
+function TestimonialCard({ t, hidden }: { t: Testimonial; hidden?: boolean }) {
   const Icon = t.icon;
   return (
-    <motion.figure
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay: (index % 3) * 0.08, ease }}
-      className="group relative flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm shadow-gray-900/[0.03] transition-all duration-300 hover:-translate-y-1 hover:border-green-300 hover:shadow-xl hover:shadow-green-900/[0.06] md:p-7 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-green-800 dark:hover:shadow-black/30"
+    <figure
+      aria-hidden={hidden}
+      // Fixed width + right margin (not flex gap) keeps both copies exactly equal, so -50% loops seamlessly
+      className="group/card relative mr-5 flex w-[300px] shrink-0 flex-col whitespace-normal rounded-2xl border border-gray-200 bg-white p-6 shadow-sm shadow-gray-900/[0.03] transition-all duration-300 hover:-translate-y-1 hover:border-green-300 hover:shadow-xl hover:shadow-green-900/[0.06] sm:w-[360px] md:p-7 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-green-800 dark:hover:shadow-black/30"
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 text-green-700 transition-colors group-hover:bg-green-600 group-hover:text-white dark:bg-green-900/30 dark:text-green-400">
+        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 text-green-700 transition-colors group-hover/card:bg-green-600 group-hover/card:text-white dark:bg-green-900/30 dark:text-green-400">
           <Quote size={18} />
         </span>
         <div className="flex flex-wrap justify-end gap-1.5">
@@ -123,7 +121,7 @@ function TestimonialCard({ t, index }: { t: Testimonial; index: number }) {
           </p>
         </div>
       </figcaption>
-    </motion.figure>
+    </figure>
   );
 }
 
@@ -167,13 +165,29 @@ export default function Testimonials() {
           </p>
         </motion.div>
 
-        {/* Cards */}
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((t, i) => (
-            <TestimonialCard key={`${t.role}-${t.organization}`} t={t} index={i} />
+      </div>
+
+      {/* One row, scrolling sideways: the cards appear twice so shifting by -50% loops seamlessly.
+          Hovering or tabbing into a card pauses it; reduced-motion users get a scrollable row instead. */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.6, ease }}
+        className="marquee-mask group w-full overflow-hidden py-3 motion-reduce:overflow-x-auto"
+      >
+        <div
+          className="animate-marquee flex w-max items-stretch group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
+          style={{ animationDuration: "60s" }}
+        >
+          {testimonials.map((t) => (
+            <TestimonialCard key={`a-${t.role}-${t.organization}`} t={t} />
+          ))}
+          {testimonials.map((t) => (
+            <TestimonialCard key={`b-${t.role}-${t.organization}`} t={t} hidden />
           ))}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

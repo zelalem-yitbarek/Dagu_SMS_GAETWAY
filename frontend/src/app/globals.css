@@ -41,7 +41,9 @@ body {
   to { transform: translateX(-50%); }
 }
 
-.animate-marquee {
+/* A Tailwind utility (not plain CSS) so variants like group-hover:[animation-play-state:paused]
+   can override it; unlayered CSS would always win and the marquee could never pause */
+@utility animate-marquee {
   animation: marquee 35s linear infinite;
 }
 
