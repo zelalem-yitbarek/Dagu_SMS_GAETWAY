@@ -14,9 +14,14 @@ import { authRouter } from "./modules/users/user.router.js";
 /** A frontend running on this machine, on any port: localhost:3000, 127.0.0.1:3001, ... */
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
-/** Browsers may call the API from a local dev server or from a URL listed in CLIENT_ORIGIN */
+/** The deployed frontend(s), always allowed; add more (e.g. a custom domain) with CLIENT_ORIGIN */
+const DEPLOYED_ORIGINS = ["https://dagu-sms-gaetway.vercel.app"];
+
+/** Browsers may call the API from a local dev server, the deployed frontend, or a URL in CLIENT_ORIGIN */
 export function isAllowedOrigin(origin: string) {
-  return LOCAL_ORIGIN.test(origin) || env.clientOrigins.includes(origin);
+  return (
+    LOCAL_ORIGIN.test(origin) || DEPLOYED_ORIGINS.includes(origin) || env.clientOrigins.includes(origin)
+  );
 }
 
 /** Builds the Express app without starting a server or connecting to MongoDB, so tests can use it directly */
