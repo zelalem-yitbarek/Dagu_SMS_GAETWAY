@@ -2,10 +2,12 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import { asAdmin } from "./helpers.js";
 import { CityModel } from "../src/modules/cities/city.model.js";
 import { RegionModel } from "../src/modules/regions/region.model.js";
 
 const app = createApp();
+const admin = asAdmin(app);
 
 async function makeRegion(name = "Oromia", code = "ORO") {
   const region = await RegionModel.create({ name, code });
@@ -17,7 +19,7 @@ const missingId = () => new mongoose.Types.ObjectId().toString();
 describe("POST /api/v1/cities", () => {
   it("creates a city and returns its region details", async () => {
     const region = await makeRegion();
-    const res = await request(app).post("/api/v1/cities").send({ name: "  Adama  ", region });
+    const res = await admin.post("/api/v1/cities").send({ name: "  Adama  ", region });
 
     expect(res.status).toBe(201);
     expect(res.body.data).toMatchObject({
@@ -29,7 +31,7 @@ describe("POST /api/v1/cities", () => {
   });
 
   it("returns 400 with validation messages for a bad body", async () => {
-    const res = await request(app).post("/api/v1/cities").send({ name: "A", region: "abc", status: "closed" });
+    const res = await admin.post("/api/v1/cities").send({ name: "A", region: "abc", status: "closed" });
 
     expect(res.status).toBe(400);
     expect(res.body.errors).toEqual(
@@ -42,7 +44,7 @@ describe("POST /api/v1/cities", () => {
   });
 
   it("returns 400 when the region does not exist", async () => {
-    const res = await request(app).post("/api/v1/cities").send({ name: "Adama", region: missingId() });
+    const res = await admin.post("/api/v1/cities").send({ name: "Adama", region: missingId() });
 
     expect(res.status).toBe(400);
     expect(res.body.message).toBe("Region not found: choose an existing region");
@@ -51,9 +53,9 @@ describe("POST /api/v1/cities", () => {
 
   it("rejects a duplicate name in the same region, ignoring case", async () => {
     const region = await makeRegion();
-    await request(app).post("/api/v1/cities").send({ name: "Adama", region });
+    await admin.post("/api/v1/cities").send({ name: "Adama", region });
 
-    const res = await request(app).post("/api/v1/cities").send({ name: "adama", region });
+    const res = await admin.post("/api/v1/cities").send({ name: "adama", region });
 
     expect(res.status).toBe(409);
     expect(res.body.message).toBe('A city named "adama" already exists in this region');
@@ -62,9 +64,9 @@ describe("POST /api/v1/cities", () => {
   it("allows the same name in a different region", async () => {
     const oromia = await makeRegion();
     const amhara = await makeRegion("Amhara", "AMH");
-    await request(app).post("/api/v1/cities").send({ name: "Debre Birhan", region: oromia });
+    await admin.post("/api/v1/cities").send({ name: "Debre Birhan", region: oromia });
 
-    const res = await request(app).post("/api/v1/cities").send({ name: "Debre Birhan", region: amhara });
+    const res = await admin.post("/api/v1/cities").send({ name: "Debre Birhan", region: amhara });
 
     expect(res.status).toBe(201);
   });
@@ -117,7 +119,7 @@ describe("PATCH /api/v1/cities/:id", () => {
     const amhara = await makeRegion("Amhara", "AMH");
     const city = await CityModel.create({ name: "Adama", region: oromia });
 
-    const res = await request(app)
+    const res = await admin
       .patch(`/api/v1/cities/${city._id}`)
       .send({ name: "Nazret", status: "inactive", region: amhara });
 
@@ -130,14 +132,14 @@ describe("PATCH /api/v1/cities/:id", () => {
     await CityModel.create({ name: "Jimma", region });
     const city = await CityModel.create({ name: "Adama", region });
 
-    const empty = await request(app).patch(`/api/v1/cities/${city._id}`).send({});
+    const empty = await admin.patch(`/api/v1/cities/${city._id}`).send({});
     expect(empty.status).toBe(400);
     expect(empty.body.errors).toEqual(["Send at least one field to update: name, region or status"]);
 
-    const badRegion = await request(app).patch(`/api/v1/cities/${city._id}`).send({ region: missingId() });
+    const badRegion = await admin.patch(`/api/v1/cities/${city._id}`).send({ region: missingId() });
     expect(badRegion.status).toBe(400);
 
-    const clash = await request(app).patch(`/api/v1/cities/${city._id}`).send({ name: "JIMMA" });
+    const clash = await admin.patch(`/api/v1/cities/${city._id}`).send({ name: "JIMMA" });
     expect(clash.status).toBe(409);
   });
 
@@ -147,13 +149,13 @@ describe("PATCH /api/v1/cities/:id", () => {
     await CityModel.create({ name: "Adama", region: amhara });
     const city = await CityModel.create({ name: "Adama", region: oromia });
 
-    const res = await request(app).patch(`/api/v1/cities/${city._id}`).send({ region: amhara });
+    const res = await admin.patch(`/api/v1/cities/${city._id}`).send({ region: amhara });
 
     expect(res.status).toBe(409);
   });
 
   it("returns 404 for a missing city", async () => {
-    const res = await request(app).patch(`/api/v1/cities/${missingId()}`).send({ status: "blocked" });
+    const res = await admin.patch(`/api/v1/cities/${missingId()}`).send({ status: "blocked" });
     expect(res.status).toBe(404);
   });
 });
@@ -163,9 +165,9 @@ describe("DELETE /api/v1/cities/:id", () => {
     const region = await makeRegion();
     const city = await CityModel.create({ name: "Adama", region });
 
-    expect((await request(app).delete(`/api/v1/cities/${city._id}`)).status).toBe(200);
+    expect((await admin.delete(`/api/v1/cities/${city._id}`)).status).toBe(200);
     expect(await CityModel.countDocuments()).toBe(0);
-    expect((await request(app).delete(`/api/v1/cities/${city._id}`)).status).toBe(404);
+    expect((await admin.delete(`/api/v1/cities/${city._id}`)).status).toBe(404);
   });
 });
 
@@ -174,12 +176,12 @@ describe("Region foreign key", () => {
     const region = await makeRegion();
     await CityModel.create({ name: "Adama", region });
 
-    const blocked = await request(app).delete(`/api/v1/regions/${region}`);
+    const blocked = await admin.delete(`/api/v1/regions/${region}`);
     expect(blocked.status).toBe(409);
     expect(blocked.body.message).toBe("This region has 1 city. Delete or move them first.");
     expect(await RegionModel.countDocuments()).toBe(1);
 
     await CityModel.deleteMany({});
-    expect((await request(app).delete(`/api/v1/regions/${region}`)).status).toBe(200);
+    expect((await admin.delete(`/api/v1/regions/${region}`)).status).toBe(200);
   });
 });

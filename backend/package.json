@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "make-admin": "tsx src/scripts/make-admin.ts"
   },
   "author": "",
   "license": "ISC",

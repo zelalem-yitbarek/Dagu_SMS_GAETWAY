@@ -35,3 +35,9 @@ export const requireRole =
     }
     next();
   };
+
+/**
+ * For routes that change data (create / update / delete): a logged-in admin only.
+ * No token -> 401, a normal user's token -> 403.
+ */
+export const adminOnly: RequestHandler[] = [requireAuth, requireRole("admin")];

@@ -1,4 +1,5 @@
 import {Router, type RequestHandler} from "express";
+import {adminOnly} from "../../middleware/auth.js";
 import {validateBody} from "../../middleware/validate.js";
 import {createCurrency, getCurrencyById, listCurrencies, updateCurrency} from "./currency.controller.js";
 import {createCurrencySchema, updateCurrencySchema} from "./currency.validator.js";
@@ -24,8 +25,8 @@ const singleCurrencyMethodNotAllowed: RequestHandler = (req, res) => {
 };
 
 currencyRouter.get("/", listCurrencies); // ?status=active|inactive|blocked
-currencyRouter.post("/", validateBody(createCurrencySchema), createCurrency); // the ONLY route that creates
-currencyRouter.patch("/", patchNeedsId);
+currencyRouter.post("/", adminOnly, validateBody(createCurrencySchema), createCurrency); // the ONLY route that creates
+currencyRouter.patch("/", adminOnly, patchNeedsId);
 currencyRouter.get("/:id", getCurrencyById);
-currencyRouter.patch("/:id", validateBody(updateCurrencySchema), updateCurrency);
+currencyRouter.patch("/:id", adminOnly, validateBody(updateCurrencySchema), updateCurrency);
 currencyRouter.all("/:id", singleCurrencyMethodNotAllowed);

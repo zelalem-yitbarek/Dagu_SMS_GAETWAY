@@ -2,9 +2,11 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import { asAdmin } from "./helpers.js";
 import { BlogModel } from "../src/modules/blogs/blog.model.js";
 
 const app = createApp();
+const admin = asAdmin(app);
 
 const validBlog = {
   title: "Sending OTPs with Dagu",
@@ -13,7 +15,7 @@ const validBlog = {
 
 describe("POST /api/v1/blog", () => {
   it("creates a blog, generates the slug and applies defaults", async () => {
-    const res = await request(app).post("/api/v1/blog").send(validBlog);
+    const res = await admin.post("/api/v1/blog").send(validBlog);
 
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
@@ -29,7 +31,7 @@ describe("POST /api/v1/blog", () => {
   });
 
   it("trims input and ignores a client-supplied slug", async () => {
-    const res = await request(app)
+    const res = await admin
       .post("/api/v1/blog")
       .send({ ...validBlog, title: "  Sending OTPs with Dagu  ", slug: "hacked", author: "user", published: true });
 
@@ -43,7 +45,7 @@ describe("POST /api/v1/blog", () => {
   });
 
   it("returns 400 with every validation message when the body is invalid", async () => {
-    const res = await request(app).post("/api/v1/blog").send({ title: "Hi", author: "admin" });
+    const res = await admin.post("/api/v1/blog").send({ title: "Hi", author: "admin" });
 
     expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
@@ -58,7 +60,7 @@ describe("POST /api/v1/blog", () => {
   });
 
   it("returns 400 for malformed JSON", async () => {
-    const res = await request(app)
+    const res = await admin
       .post("/api/v1/blog")
       .set("Content-Type", "application/json")
       .send("{ not json");
@@ -68,18 +70,18 @@ describe("POST /api/v1/blog", () => {
   });
 
   it("returns 409 when a blog with the same title already exists", async () => {
-    await request(app).post("/api/v1/blog").send(validBlog).expect(201);
+    await admin.post("/api/v1/blog").send(validBlog).expect(201);
 
-    const res = await request(app).post("/api/v1/blog").send(validBlog);
+    const res = await admin.post("/api/v1/blog").send(validBlog);
 
     expect(res.status).toBe(409);
     expect(res.body).toEqual({ success: false, message: "A blog with this title already exists" });
   });
 
   it("returns 409 when a different title produces the same slug", async () => {
-    await request(app).post("/api/v1/blog").send(validBlog).expect(201);
+    await admin.post("/api/v1/blog").send(validBlog).expect(201);
 
-    const res = await request(app)
+    const res = await admin
       .post("/api/v1/blog")
       .send({ ...validBlog, title: "Sending OTPs, with Dagu!" });
 

@@ -2,33 +2,35 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import { asAdmin } from "./helpers.js";
 
 const app = createApp();
+const admin = asAdmin(app);
 const missingId = () => new mongoose.Types.ObjectId().toString();
 
 async function makeCurrency(name = "Ethiopian Birr", code = "ETB") {
-  const res = await request(app).post("/api/v1/currencies").send({ name, code });
+  const res = await admin.post("/api/v1/currencies").send({ name, code });
   expect(res.status).toBe(201);
   return res.body.data._id as string;
 }
 
 describe("/api/v1/currencies", () => {
   it("creates a currency with status active by default", async () => {
-    const res = await request(app).post("/api/v1/currencies").send({ name: "  Ethiopian Birr ", code: "ETB" });
+    const res = await admin.post("/api/v1/currencies").send({ name: "  Ethiopian Birr ", code: "ETB" });
     expect(res.status).toBe(201);
     expect(res.body.message).toBe("Currency created successfully");
     expect(res.body.data).toMatchObject({ name: "Ethiopian Birr", code: "ETB", status: "active" });
   });
 
   it("rejects invalid bodies and duplicate names or codes", async () => {
-    const bad = await request(app).post("/api/v1/currencies").send({ name: "E", code: "ETBX" });
+    const bad = await admin.post("/api/v1/currencies").send({ name: "E", code: "ETBX" });
     expect(bad.status).toBe(400);
     expect(bad.body.message).toBe("Validation failed");
 
     await makeCurrency();
-    const dupName = await request(app).post("/api/v1/currencies").send({ name: "ethiopian birr", code: "USD" });
+    const dupName = await admin.post("/api/v1/currencies").send({ name: "ethiopian birr", code: "USD" });
     expect(dupName.status).toBe(409);
-    const dupCode = await request(app).post("/api/v1/currencies").send({ name: "US Dollar", code: "etb" });
+    const dupCode = await admin.post("/api/v1/currencies").send({ name: "US Dollar", code: "etb" });
     expect(dupCode.status).toBe(409);
   });
 
@@ -40,7 +42,7 @@ describe("/api/v1/currencies", () => {
     expect(list.status).toBe(200);
     expect(list.body.data.map((c: { name: string }) => c.name)).toEqual(["Ethiopian Birr", "US Dollar"]);
 
-    const updated = await request(app).patch(`/api/v1/currencies/${birr}`).send({ status: "inactive" });
+    const updated = await admin.patch(`/api/v1/currencies/${birr}`).send({ status: "inactive" });
     expect(updated.status).toBe(200);
     expect(updated.body.data.status).toBe("inactive");
 
@@ -59,11 +61,11 @@ describe("/api/v1/currencies", () => {
 
     expect((await request(app).get("/api/v1/currencies/abc")).status).toBe(400);
     expect((await request(app).get(`/api/v1/currencies/${missingId()}`)).status).toBe(404);
-    expect((await request(app).patch(`/api/v1/currencies/${missingId()}`).send({ status: "active" })).status).toBe(404);
-    expect((await request(app).patch(`/api/v1/currencies/${birr}`).send({})).status).toBe(400);
-    expect((await request(app).patch(`/api/v1/currencies/${birr}`).send({ name: "us dollar" })).status).toBe(409);
+    expect((await admin.patch(`/api/v1/currencies/${missingId()}`).send({ status: "active" })).status).toBe(404);
+    expect((await admin.patch(`/api/v1/currencies/${birr}`).send({})).status).toBe(400);
+    expect((await admin.patch(`/api/v1/currencies/${birr}`).send({ name: "us dollar" })).status).toBe(409);
     // Renaming to its own name is fine
-    expect((await request(app).patch(`/api/v1/currencies/${birr}`).send({ name: "Ethiopian Birr" })).status).toBe(200);
+    expect((await admin.patch(`/api/v1/currencies/${birr}`).send({ name: "Ethiopian Birr" })).status).toBe(200);
   });
 
   it("PATCH updates the same document and never creates a new one", async () => {
@@ -71,7 +73,7 @@ describe("/api/v1/currencies", () => {
     const count = async () => (await request(app).get("/api/v1/currencies")).body.data.length;
     expect(await count()).toBe(1);
 
-    const res = await request(app)
+    const res = await admin
       .patch(`/api/v1/currencies/${birr}`)
       .send({ name: "Ethiopians Birr", code: "ETH", status: "inactive" });
     expect(res.status).toBe(200);
@@ -80,9 +82,9 @@ describe("/api/v1/currencies", () => {
     expect(await count()).toBe(1);
 
     // Missing id, unknown id, or an _id smuggled into the body: still nothing created
-    expect((await request(app).patch(`/api/v1/currencies/${missingId()}`).send({ name: "Euro", code: "EUR" })).status).toBe(404);
-    expect((await request(app).patch(`/api/v1/currencies/${birr}`).send({ _id: missingId(), name: "Euro" })).body.data._id).toBe(birr);
-    const noId = await request(app).patch("/api/v1/currencies").send({ name: "Euro", code: "EUR" });
+    expect((await admin.patch(`/api/v1/currencies/${missingId()}`).send({ name: "Euro", code: "EUR" })).status).toBe(404);
+    expect((await admin.patch(`/api/v1/currencies/${birr}`).send({ _id: missingId(), name: "Euro" })).body.data._id).toBe(birr);
+    const noId = await admin.patch("/api/v1/currencies").send({ name: "Euro", code: "EUR" });
     expect(noId.status).toBe(400);
     expect(noId.body.message).toContain("Add the currency id");
     expect(await count()).toBe(1);

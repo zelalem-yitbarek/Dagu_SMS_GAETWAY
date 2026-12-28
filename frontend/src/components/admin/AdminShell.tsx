@@ -1,15 +1,19 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import {
   Building2,
   ChevronDown,
   CreditCard,
   ExternalLink,
+  Home,
   LayoutDashboard,
+  Loader2,
+  LogOut,
   Map,
   MapPin,
   MapPinned,
@@ -18,6 +22,7 @@ import {
   Milestone,
   Newspaper,
   ShieldAlert,
+  ShieldCheck,
   Tag,
   Users,
   X,
@@ -25,6 +30,7 @@ import {
 } from "lucide-react";
 
 import ThemeToggle from "@/components/ThemeToggle";
+import { useAuth } from "@/components/AuthProvider";
 import Logo from "../../../public/Dagu_Final.png";
 import LogoWhite from "../../../public/Dagu_Final_White.png";
 
@@ -222,7 +228,109 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/** Full-page message used while checking the session and for "admins only" */
+function GateScreen({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-6 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+      <div className="absolute right-6 top-6">
+        <ThemeToggle />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Only admins see the dashboard. Logged-out visitors are sent to the login page
+ * (and come back here after logging in); signed-in non-admins get "Admins only".
+ * The real protection is on the backend: every create / update / delete needs an
+ * admin token, so this screen only keeps the UI honest.
+ */
 export default function AdminShell({ children }: { children: ReactNode }) {
+  const { status, user, logout } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  // Set when the admin logs out here, so we go home instead of to the login page
+  const leaving = useRef(false);
+
+  useEffect(() => {
+    if (status !== "guest" || leaving.current) return;
+    toast.error("Please log in with an admin account to open the dashboard", { id: "admin-guard" });
+    router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+  }, [status, pathname, router]);
+
+  const signOut = () => {
+    leaving.current = true;
+    logout();
+    router.replace("/");
+  };
+
+  if (status === "authenticated" && user?.role === "admin") {
+    return (
+      <Dashboard user={user} onLogout={signOut}>
+        {children}
+      </Dashboard>
+    );
+  }
+
+  if (status === "authenticated" && user) {
+    return (
+      <GateScreen>
+        <div className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-xl dark:border-gray-800 dark:bg-gray-900">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400">
+            <ShieldAlert size={24} />
+          </span>
+          <h1 className="mt-4 text-xl font-bold">Admins only</h1>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+            You&apos;re signed in as <span className="font-semibold">{user.email}</span>, which doesn&apos;t
+            have access to the admin dashboard.
+          </p>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+            >
+              <Home size={16} />
+              Go home
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                leaving.current = true;
+                logout();
+                router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
+            >
+              <LogOut size={16} />
+              Switch account
+            </button>
+          </div>
+        </div>
+      </GateScreen>
+    );
+  }
+
+  // Still reading the saved session, or on the way to the login page
+  return (
+    <GateScreen>
+      <p role="status" className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+        <Loader2 size={18} className="animate-spin" />
+        Checking your access...
+      </p>
+    </GateScreen>
+  );
+}
+
+function Dashboard({
+  user,
+  onLogout,
+  children,
+}: {
+  user: { firstName: string; lastName: string; email: string };
+  onLogout: () => void;
+  children: ReactNode;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const trail = crumbs[pathname] ?? ["Admin"];
@@ -286,17 +394,34 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <ThemeToggle />
+            <div className="hidden items-center gap-2 sm:flex">
+              <span
+                aria-hidden
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-green-600 text-xs font-bold uppercase text-white"
+              >
+                {user.firstName[0]}
+                {user.lastName[0]}
+              </span>
+              <div className="leading-tight">
+                <p className="max-w-40 truncate text-sm font-semibold">
+                  {user.firstName} {user.lastName}
+                </p>
+                <p className="flex items-center gap-1 text-xs text-green-700 dark:text-green-400">
+                  <ShieldCheck size={12} />
+                  Admin
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+            >
+              <LogOut size={16} />
+              <span className="hidden sm:inline">Log out</span>
+            </button>
           </div>
         </header>
-
-        {/* No auth yet: make that visible */}
-        <div className="flex items-start gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 sm:px-6 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
-          <ShieldAlert size={16} className="mt-0.5 shrink-0" />
-          <p>
-            <strong>No login yet:</strong> anyone with this link can make changes. Add admin
-            authentication before sharing it.
-          </p>
-        </div>
 
         <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
       </div>

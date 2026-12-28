@@ -1,4 +1,5 @@
 import { Router } from "express";
+import {adminOnly} from "../../middleware/auth.js";
 import { validateBody } from "../../middleware/validate.js";
 import {
   createSubcity,
@@ -13,7 +14,7 @@ import { createSubcitySchema, updateSubcitySchema } from "./subcities.validator.
 export const subcityRouter = Router();
 
 subcityRouter.get("/", listSubcities); // ?city=<cityId>&status=active|inactive|blocked
-subcityRouter.post("/", validateBody(createSubcitySchema), createSubcity);
+subcityRouter.post("/", adminOnly, validateBody(createSubcitySchema), createSubcity);
 subcityRouter.get("/:id", getSubcityById);
-subcityRouter.patch("/:id", validateBody(updateSubcitySchema), updateSubcity);
-subcityRouter.delete("/:id", deleteSubcity);
+subcityRouter.patch("/:id", adminOnly, validateBody(updateSubcitySchema), updateSubcity);
+subcityRouter.delete("/:id", adminOnly, deleteSubcity);

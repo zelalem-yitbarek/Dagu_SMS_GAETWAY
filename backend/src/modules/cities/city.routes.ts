@@ -1,4 +1,5 @@
 import { Router } from "express";
+import {adminOnly} from "../../middleware/auth.js";
 import { validateBody } from "../../middleware/validate.js";
 import { createCity, deleteCity, getCityById, listCities, updateCity } from "./city.controller.js";
 import { createCitySchema, updateCitySchema } from "./city.validator.js";
@@ -7,7 +8,7 @@ import { createCitySchema, updateCitySchema } from "./city.validator.js";
 export const cityRouter = Router();
 
 cityRouter.get("/", listCities); // ?region=<regionId>&status=active|inactive|blocked
-cityRouter.post("/", validateBody(createCitySchema), createCity);
+cityRouter.post("/", adminOnly, validateBody(createCitySchema), createCity);
 cityRouter.get("/:id", getCityById);
-cityRouter.patch("/:id", validateBody(updateCitySchema), updateCity);
-cityRouter.delete("/:id", deleteCity);
+cityRouter.patch("/:id", adminOnly, validateBody(updateCitySchema), updateCity);
+cityRouter.delete("/:id", adminOnly, deleteCity);
