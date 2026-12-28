@@ -141,6 +141,7 @@ export default function LoginPage() {
           <div className="text-right">
             <Link
               href="/forgotpassword"
+              prefetch={false}
               className="text-xs text-green-600 transition hover:underline"
             >
               Forgot password?
