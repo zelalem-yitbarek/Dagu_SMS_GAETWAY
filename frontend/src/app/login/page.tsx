@@ -8,7 +8,6 @@ import {
   Lock,
   Eye,
   EyeOff,
-  X,
 } from "lucide-react";
 import Image from "next/image";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -27,7 +26,6 @@ function destination(user: AuthUser) {
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showDemoAlert, setShowDemoAlert] = useState(true);
   const [form, setForm] = useState({ email: "", password: "" });
   const [alert, setAlert] = useState<FormAlertState>(null);
   const router = useRouter();
@@ -84,47 +82,6 @@ export default function LoginPage() {
             Please login to continue
           </p>
 
-          {/* Demo Credentials */}
-          {showDemoAlert && (
-            <div className="mt-5 w-full rounded-xl border border-green-200 bg-green-50 p-4 text-left shadow-sm dark:border-green-800 dark:bg-green-900/20">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-sm font-semibold text-green-700 dark:text-green-300">
-                    Demo Login Credentials
-                  </h3>
-
-                  <div className="mt-3 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                        Email:
-                      </span>
-                      <code className="rounded bg-white px-2 py-1 text-xs font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-100">
-                        admin@email.com
-                      </code>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                        Password:
-                      </span>
-                      <code className="rounded bg-white px-2 py-1 text-xs font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-100">
-                        Admin1234
-                      </code>
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowDemoAlert(false)}
-                  aria-label="Dismiss demo credentials"
-                  className="rounded p-1 text-green-700 transition hover:bg-green-100 dark:text-green-300 dark:hover:bg-green-900/40"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Form */}
