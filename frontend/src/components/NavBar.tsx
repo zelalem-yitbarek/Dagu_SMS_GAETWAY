@@ -5,8 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
+import { useAuth } from "@/components/AuthProvider";
 import Logo from "../../public/Dagu_Final.png";
 import LogoWhite from "../../public/Dagu_Final_White.png";
 
@@ -25,6 +26,8 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const { status, user, logout } = useAuth();
+  const loggedIn = status === "authenticated" && user;
 
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
@@ -104,19 +107,53 @@ export default function Navbar() {
           {/* Desktop actions */}
           <div className="hidden items-center gap-2 md:flex">
             <ThemeToggle />
-            <Link
-              href="/login"
-              className={`rounded-full px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-white ${focusRing}`}
-            >
-              Log in
-            </Link>
-            <Link
-              href="/register"
-              className={`group inline-flex items-center gap-1.5 rounded-full bg-green-600 px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-green-600/30 transition-all hover:bg-green-700 hover:shadow-md hover:shadow-green-600/30 ${focusRing}`}
-            >
-              Get started
-              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
-            </Link>
+            {loggedIn ? (
+              <>
+                {user.role === "admin" && (
+                  <Link
+                    href="/admin"
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-white ${focusRing}`}
+                  >
+                    <LayoutDashboard size={16} />
+                    Dashboard
+                  </Link>
+                )}
+                <span className="flex items-center gap-2 pl-1 text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <span
+                    aria-hidden
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-green-600 text-xs font-bold uppercase text-white"
+                  >
+                    {user.firstName[0]}
+                    {user.lastName[0]}
+                  </span>
+                  <span className="max-w-32 truncate">{user.firstName}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className={`inline-flex items-center gap-1.5 rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800 ${focusRing}`}
+                >
+                  <LogOut size={16} />
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className={`rounded-full px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-white ${focusRing}`}
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/register"
+                  className={`group inline-flex items-center gap-1.5 rounded-full bg-green-600 px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-green-600/30 transition-all hover:bg-green-700 hover:shadow-md hover:shadow-green-600/30 ${focusRing}`}
+                >
+                  Get started
+                  <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile: theme toggle + menu button */}
@@ -173,6 +210,36 @@ export default function Navbar() {
                 </ul>
               </nav>
 
+              {loggedIn ? (
+              <div className="mt-4 space-y-3 border-t border-gray-100 pt-4 dark:border-gray-800">
+                <p className="truncate px-1 text-sm text-gray-600 dark:text-gray-300">
+                  Signed in as <span className="font-semibold text-gray-900 dark:text-white">{user.firstName} {user.lastName}</span>
+                </p>
+                <div className={`grid gap-3 ${user.role === "admin" ? "grid-cols-2" : "grid-cols-1"}`}>
+                  {user.role === "admin" && (
+                    <Link
+                      href="/admin"
+                      onClick={close}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-full border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800 ${focusRing}`}
+                    >
+                      <LayoutDashboard size={16} />
+                      Dashboard
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      logout();
+                    }}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-full bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-green-600/30 transition-colors hover:bg-green-700 ${focusRing}`}
+                  >
+                    <LogOut size={16} />
+                    Log out
+                  </button>
+                </div>
+              </div>
+              ) : (
               <div className="mt-4 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
                 <Link
                   href="/login"
@@ -190,6 +257,7 @@ export default function Navbar() {
                   <ArrowRight size={16} />
                 </Link>
               </div>
+              )}
             </motion.div>
         )}
       </AnimatePresence>

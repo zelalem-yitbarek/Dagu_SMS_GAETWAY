@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Toaster } from "react-hot-toast";
 import {
   Building2,
   ChevronDown,
@@ -230,12 +229,6 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          className: "!bg-white !text-gray-900 dark:!bg-gray-800 dark:!text-white !text-sm !shadow-lg",
-        }}
-      />
 
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-gray-200 bg-white lg:block dark:border-gray-800 dark:bg-gray-900">

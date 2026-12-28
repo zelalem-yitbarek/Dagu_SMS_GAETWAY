@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import {
   Mail,
   Lock,
@@ -12,11 +14,52 @@ import Image from "next/image";
 import ThemeToggle from "@/components/ThemeToggle";
 import Link from "next/link";
 import logo from "../../../public/Dagu_Final.png";
+import { useAuth } from "@/components/AuthProvider";
+import FormAlert, { alertFromError, type FormAlertState } from "@/components/FormAlert";
+import { safeNextPath, type AuthUser } from "@/lib/auth";
+
+/** Where to go after logging in: the page that sent us here (?next=), else admin or home */
+function destination(user: AuthUser) {
+  const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+  return next ?? (user.role === "admin" ? "/admin" : "/");
+}
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const [loading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [showDemoAlert, setShowDemoAlert] = useState(true);
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [alert, setAlert] = useState<FormAlertState>(null);
+  const router = useRouter();
+  const { status, user, login } = useAuth();
+
+  // Already logged in (e.g. a saved session): don't show the login form again
+  useEffect(() => {
+    if (status === "authenticated" && user && !loading) router.replace(destination(user));
+  }, [status, user, loading, router]);
+
+  const update = (field: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) =>
+    setForm((f) => ({ ...f, [field]: e.target.value }));
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setAlert(null);
+    try {
+      const { user: loggedIn, message } = await login(form);
+      setAlert({ type: "success", title: `${message}. Welcome back, ${loggedIn.firstName}!` });
+      toast.dismiss();
+      toast.success(`Welcome back, ${loggedIn.firstName}!`);
+      router.replace(destination(loggedIn));
+    } catch (err) {
+      const next = alertFromError(err);
+      setAlert(next);
+      toast.error(next.messages ? "Please check your details" : next.title);
+      setForm((f) => ({ ...f, password: "" }));
+      setLoading(false);
+    }
+  }
 
   return (
     <section className="relative min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-950 px-6 py-10">
@@ -85,7 +128,9 @@ export default function LoginPage() {
         </div>
 
         {/* Form */}
-        <form className="mt-6 space-y-5">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <FormAlert alert={alert} onClose={() => setAlert(null)} />
+
           {/* Email */}
           <div className="relative">
             <Mail
@@ -99,6 +144,9 @@ export default function LoginPage() {
               autoComplete="email"
               placeholder="Email Address"
               required
+              value={form.email}
+              onChange={update("email")}
+              disabled={loading}
               className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm text-black outline-none transition-all focus:border-green-500 focus:ring-2 focus:ring-green-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
             />
           </div>
@@ -116,6 +164,9 @@ export default function LoginPage() {
               autoComplete="current-password"
               placeholder="Password"
               required
+              value={form.password}
+              onChange={update("password")}
+              disabled={loading}
               className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-11 pr-11 text-sm text-black outline-none transition-all focus:border-green-500 focus:ring-2 focus:ring-green-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
             />
 

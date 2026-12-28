@@ -1,6 +1,7 @@
 import "./globals.css"
 import { ThemeProvider } from "next-themes"
 import { Outfit } from "next/font/google"
+import Providers from "@/components/Providers"
 
 // Outfit is self-hosted by next/font and exposed as a CSS variable used in --font-sans
 const outfit = Outfit({
@@ -28,7 +29,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <Providers>{children}</Providers>
         </ThemeProvider>
       </body>
     </html>
