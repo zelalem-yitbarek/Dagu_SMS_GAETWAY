@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { use, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import {
@@ -23,11 +23,21 @@ function destination(user: AuthUser) {
   return next ?? (user.role === "admin" ? "/admin" : "/");
 }
 
-export default function LoginPage() {
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {
+  // Coming from the register page (/login?registered=1&email=...): start with the
+  // email filled in and a message saying the account was created
+  const query = use(searchParams);
+  const justRegistered = query.registered === "1";
+  const registeredEmail = typeof query.email === "string" ? query.email : "";
+
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ email: "", password: "" });
-  const [alert, setAlert] = useState<FormAlertState>(null);
+  const [form, setForm] = useState({ email: justRegistered ? registeredEmail : "", password: "" });
+  const [alert, setAlert] = useState<FormAlertState>(
+    justRegistered ? { type: "success", title: "Account created successfully. Please log in to continue." } : null,
+  );
   const router = useRouter();
   const { status, user, login } = useAuth();
 
@@ -35,6 +45,16 @@ export default function LoginPage() {
   useEffect(() => {
     if (status === "authenticated" && user && !loading) router.replace(destination(user));
   }, [status, user, loading, router]);
+
+  // Tidy the URL after reading it, so a reload doesn't show "Account created" again
+  useEffect(() => {
+    if (!justRegistered) return;
+    const params = new URLSearchParams(window.location.search);
+    params.delete("registered");
+    params.delete("email");
+    const rest = params.toString();
+    window.history.replaceState(null, "", rest ? `/login?${rest}` : "/login");
+  }, [justRegistered]);
 
   const update = (field: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -118,6 +138,7 @@ export default function LoginPage() {
             <input
               type={showPassword ? "text" : "password"}
               name="password"
+              autoFocus={justRegistered}
               autoComplete="current-password"
               placeholder="Password"
               required

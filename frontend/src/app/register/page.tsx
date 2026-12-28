@@ -77,10 +77,11 @@ export default function RegisterPage() {
     setAlert(null);
     try {
       const { user } = await register(form);
-      setAlert({ type: "success", title: `Account created. Welcome to Dagu, ${user.firstName}!` });
+      setAlert({ type: "success", title: `Account created, ${user.firstName}! Taking you to login...` });
       toast.dismiss();
-      toast.success(`Account created. Welcome to Dagu, ${user.firstName}!`);
-      router.replace(user.role === "admin" ? "/admin" : "/");
+      toast.success("Account created. Please log in.");
+      // The login page reads these to show a success message and fill in the email
+      router.push(`/login?registered=1&email=${encodeURIComponent(user.email)}`);
     } catch (err) {
       const next = alertFromError(err);
       setAlert(next);

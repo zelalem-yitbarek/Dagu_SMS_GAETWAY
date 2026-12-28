@@ -73,12 +73,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { user: res.data.user, message: res.message };
   }, []);
 
-  // The backend's register doesn't return a token, so sign in right after
+  // Only creates the account: the user then signs in on the login page
   const register = useCallback(async (input: RegisterInput) => {
     const created = await registerRequest(input);
-    const res = await loginRequest({ email: input.email, password: input.password });
-    setSession(res.data);
-    return { user: res.data.user, message: created.message };
+    return { user: created.data, message: created.message };
   }, []);
 
   const logout = useCallback(() => {
