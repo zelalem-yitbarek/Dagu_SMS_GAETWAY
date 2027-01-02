@@ -10,6 +10,7 @@ import { subcityRouter } from "./modules/subcities/subCity.router.js";
 import { woredaRouter } from "./modules/woredas/woreda.router.js";
 import { currencyRouter } from "./modules/currency/currency.router.js";
 import { authRouter } from "./modules/users/user.router.js";
+import { blogCategoryRouter } from "./modules/blog_Categories/blog_category.router.js";
 
 /** A frontend running on this machine, on any port: localhost:3000, 127.0.0.1:3001, ... */
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -43,6 +44,7 @@ export function createApp() {
   });
 
   app.use("/api/v1/blog", blogRouter);
+  app.use("/api/v1/blog-categories", blogCategoryRouter);
   app.use("/api/v1/regions", regionRouter);
   app.use("/api/v1/cities", cityRouter);
   app.use("/api/v1/subcities", subcityRouter);
