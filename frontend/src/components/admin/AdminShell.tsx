@@ -10,6 +10,7 @@ import {
   ChevronDown,
   CreditCard,
   ExternalLink,
+  FolderTree,
   Home,
   LayoutDashboard,
   Loader2,
@@ -47,7 +48,10 @@ const nav: { title: string; items: NavItem[] }[] = [
   },
   {
     title: "Content",
-    items: [{ href: "/admin/blogs", label: "Blogs", icon: Newspaper }],
+    items: [
+      { href: "/admin/blogs", label: "Blogs", icon: Newspaper },
+      { href: "/admin/blog-categories", label: "Blog categories", icon: FolderTree },
+    ],
   },
   {
     title: "Reference data",
@@ -82,6 +86,7 @@ const nav: { title: string; items: NavItem[] }[] = [
 const crumbs: Record<string, string[]> = {
   "/admin": ["Overview"],
   "/admin/blogs": ["Content", "Blogs"],
+  "/admin/blog-categories": ["Content", "Blog categories"],
   "/admin/address/regions": ["Reference data", "Address", "Regions"],
   "/admin/address/cities": ["Reference data", "Address", "Cities"],
   "/admin/address/sub-cities": ["Reference data", "Address", "Sub-cities"],
